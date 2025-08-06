@@ -41,7 +41,7 @@ const handleLogin = async () => {
   loading.value = true;
 
   try {
-    const response = await axios.post("http://127.0.0.1:8000/api/login", {
+    const response = await axios.post("http://localhost:8000/api/login", {
       email: email.value,
       password: password.value,
     });
@@ -49,9 +49,10 @@ const handleLogin = async () => {
     if (response.data.success) {
       localStorage.setItem("token", response.data.data.token);
       successMessage.value = "Login successful!";
+      // ✅ Redirect to Home after 2 seconds
       setTimeout(() => {
-        router.push("/logout"); // go to logout or home page
-      }, 5000);
+        router.push("/"); // ✅ go to Home ("/")
+      }, 2000);
     }
   } catch (error) {
     errorMessage.value =

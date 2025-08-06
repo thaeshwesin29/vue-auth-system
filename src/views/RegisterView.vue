@@ -1,125 +1,115 @@
 <template>
-  <div class="register-page">
-    <h2>Register</h2>
-    <form @submit.prevent="handleRegister">
-      <input type="text" v-model="name" placeholder="Name" required />
-      <input type="email" v-model="email" placeholder="Email" required />
-      <input
-        type="password"
-        v-model="password"
-        placeholder="Password"
-        required
-      />
-      <input
-        type="password"
-        v-model="passwordConfirmation"
-        placeholder="Confirm Password"
-        required
-      />
-      <button type="submit">Register</button>
-    </form>
+  <div class="min-h-screen flex items-center justify-center bg-gray-100 p-6">
+    <div class="max-w-md w-full bg-white p-8 rounded-xl shadow-lg">
+      <h2 class="text-3xl font-semibold mb-6 text-center text-gray-800">Register</h2>
+      <form @submit.prevent="handleRegister" class="space-y-5">
+        <input
+          v-model="form.name"
+          type="text"
+          placeholder="Name"
+          required
+          class="input-style"
+        />
+        <input
+          v-model="form.email"
+          type="email"
+          placeholder="Email"
+          required
+          class="input-style"
+        />
+        <input
+          v-model="form.password"
+          type="password"
+          placeholder="Password"
+          required
+          class="input-style"
+        />
+        <input
+          v-model="form.password_confirmation"
+          type="password"
+          placeholder="Confirm Password"
+          required
+          class="input-style"
+        />
 
-    <p
-      v-if="message"
-      :class="{ 'error-message': isError, 'success-message': !isError }"
-    >
-      {{ message }}
-    </p>
+        <TownshipWardSelector v-model="form" />
+
+        <button
+          type="submit"
+          :disabled="loading"
+          class="btn-primary"
+        >
+          {{ loading ? "Registering..." : "Register" }}
+        </button>
+
+        <p
+          v-if="message"
+          :class="{
+            'text-red-500': isError,
+            'text-green-600': !isError
+          }"
+        >
+          {{ message }}
+        </p>
+      </form>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
-import axios from "axios";
+import { ref } from 'vue';
+import TownshipWardSelector from '@/components/TownshipWardSelector.vue';
+import axios from 'axios';
 
-const name = ref("");
-const email = ref("");
-const password = ref("");
-const passwordConfirmation = ref("");
-const message = ref("");
+const form = ref({
+  name: '',
+  email: '',
+  password: '',
+  password_confirmation: '',
+  township_id: '',
+  ward_id: '',
+});
+
+const loading = ref(false);
+const message = ref('');
 const isError = ref(false);
 
 const handleRegister = async () => {
-  message.value = "";
+  loading.value = true;
+  message.value = '';
   isError.value = false;
 
   try {
-    const response = await axios.post("http://127.0.0.1:8000/api/register", {
-      name: name.value,
-      email: email.value,
-      password: password.value,
-      password_confirmation: passwordConfirmation.value,
-    });
-    message.value = "Registered successfully!";
-    isError.value = false;
-
-    // Optionally, clear form
-    name.value = "";
-    email.value = "";
-    password.value = "";
-    passwordConfirmation.value = "";
+    await axios.post('http://localhost:8000/api/register', form.value);
+    message.value = 'Registered successfully!';
+    form.value = {
+      name: '',
+      email: '',
+      password: '',
+      password_confirmation: '',
+      township_id: '',
+      ward_id: '',
+    };
   } catch (err) {
     isError.value = true;
-    if (err.response && err.response.status === 422) {
+    if (err.response?.status === 422) {
       const errors = err.response.data.errors;
-      message.value = Object.values(errors).flat().join("\n");
+      message.value = Object.values(errors).flat().join('\n');
     } else {
-      message.value = err.message || "Registration failed.";
+      message.value = 'Registration failed.';
     }
+  } finally {
+    loading.value = false;
   }
 };
 </script>
 
 <style scoped>
-.register-page {
-  max-width: 400px;
-  margin: 50px auto;
-  padding: 25px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  font-family: Arial, sans-serif;
+.input-style {
+  @apply w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring focus:border-blue-400;
 }
 
-input {
-  display: block;
-  width: 100%;
-  margin-bottom: 12px;
-  padding: 10px;
-  box-sizing: border-box;
-  border: 1px solid #aaa;
-  border-radius: 3px;
-  font-size: 1rem;
-}
-
-input:focus {
-  outline: none;
-  border-color: #3498db;
-  box-shadow: 0 0 5px #3498db;
-}
-
-button {
-  padding: 10px 15px;
-  background-color: #3498db;
-  color: white;
-  border: none;
-  border-radius: 3px;
-  cursor: pointer;
-  font-size: 1rem;
-  transition: background-color 0.3s ease;
-}
-
-button:hover {
-  background-color: #2980b9;
-}
-
-.error-message {
-  color: #e74c3c;
-  white-space: pre-line; /* to show new lines in alert */
-  margin-top: 10px;
-}
-
-.success-message {
-  color: #27ae60;
-  margin-top: 10px;
+.btn-primary {
+  @apply w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-md transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed;
 }
 </style>
